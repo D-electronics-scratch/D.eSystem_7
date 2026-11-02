@@ -1,6 +1,7 @@
-# D.eSystem 6
+# D.eSystem 7
 
-D.eSystem 6 is an x86-64 operating system developed primarily in C. It features a small graphical desktop environment called D.UI and a collection of system utilities.
+D.eSystem 7 is an x86-64 operating system developed primarily in C. It features a small graphical desktop environment called D.UI and a collection of system utilities. 
+(D.eSystem 7 is based on D.eSystem 6.1.8.5)
 
 The project originally started from the Limine C Template and has since undergone extensive development and code changes.
 
