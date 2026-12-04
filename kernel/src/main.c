@@ -1,3 +1,7 @@
+// Designed by D.electronics
+// D.Kernel 1.x.x designed for D.eSystem 7
+
+
 #include <limine.h>
 #include "keyboard.h"
 //#include "limine.h"
@@ -26,6 +30,8 @@
 #include "debug_fw.h"
 
 
+bool hhdm_phys_to_virt(uint64_t physical_address, uint64_t *virtual_address);
+
 struct limine_framebuffer *framebuffer;
 struct superblock superblock;
 struct inode inodes [128];
@@ -33,6 +39,8 @@ uint32_t *fb;
 int setup_yes_no;
 int ui_mode;
 int ui_mode_2;
+int feature_level = 0;
+
 
 
 
@@ -120,6 +128,36 @@ static volatile struct limine_hhdm_request hhdm_request = {
 };
 
 
+bool hhdm_phys_to_virt(uint64_t physical_address,
+                       uint64_t *virtual_address) {
+    if (hhdm_request.response == NULL ||
+        virtual_address == NULL) {
+        return false;
+    }
+
+    uint64_t offset = hhdm_request.response->offset;
+
+    // check for unsigned integer overflow
+    if (physical_address > UINT64_MAX - offset) {
+        return false;
+    }
+
+    *virtual_address = physical_address + offset;
+
+    return true;
+}
+
+
+
+
+bool get_hhdm_offset(uint64_t *offset) {
+    if (hhdm_request.response == NULL || offset == NULL) {
+        return false;
+    }
+
+    *offset = hhdm_request.response->offset;
+    return true;
+}
 
 
 
@@ -246,26 +284,66 @@ void memory_map_info(void) {
 
     char number[21];
 
-    draw_text(framebuffer, 20, 30,
-              "D.eSystem 7 - Memory Map", 0xFFFFFF);
+    draw_text(framebuffer, 20, 30, "D.eSystem 7 - Memory Map", 0xFFFFFF);
 
     u64_to_string(map->entry_count, number);
-    draw_text(framebuffer, 20, 60,
-              "Memory regions:", 0xFFFFFF);
+    draw_text(framebuffer, 20, 60, "Memory regions:", 0xFFFFFF);
     draw_text(framebuffer, 200, 60,
               number, 0x00FF00);
 
     u64_to_string(usable_regions, number);
-    draw_text(framebuffer, 20, 80,
-              "Usable regions:", 0xFFFFFF);
+    draw_text(framebuffer, 20, 80, "Usable regions:", 0xFFFFFF);
     draw_text(framebuffer, 200, 80,
               number, 0x00FF00);
 
     u64_to_string(total_usable / (1024 * 1024), number);
-    draw_text(framebuffer, 20, 100,
-              "Usable RAM (MiB):", 0xFFFFFF);
+    draw_text(framebuffer, 20, 100, "Usable RAM (MiB):", 0xFFFFFF);
     draw_text(framebuffer, 200, 100,
               number, 0x00FF00);
+
+        // HHDM status and offset
+    draw_text(framebuffer, 20, 120, "HHDM offset:", 0xFFFFFF);
+
+    if (hhdm_request.response == NULL) {
+        draw_text(framebuffer, 200, 120, "NOT AVAILABLE", 0xFF0000);
+    } else {
+        char hhdm_offset[19];
+
+        u64_to_hex(hhdm_request.response->offset,
+                   hhdm_offset);
+
+        draw_text(framebuffer, 200, 120,
+                  hhdm_offset, 0x00FF00);
+
+        uint64_t test_virtual;
+        if (hhdm_phys_to_virt(0x1000, &test_virtual)) {
+
+            char test_address[19];
+
+            u64_to_hex(test_virtual, test_address);
+
+            draw_text(framebuffer, 400, 120,"TEST:", 0xFFFFFF);
+
+            draw_text(framebuffer, 460, 120, test_address, 0x00FF00);
+        } else {
+            draw_text(framebuffer, 400, 120, "HHDM test failed!!", 0x00FF00);
+        }
+
+        uint64_t overflow_result = 0;
+
+
+        bool overflow_rejected = !hhdm_phys_to_virt(UINT64_MAX, &overflow_result);
+        draw_text(framebuffer, 700, 120, "OVERFLOW:", 0xFFFFFF);
+        if (overflow_rejected) {
+
+            draw_text(framebuffer, 820, 120, "REJECTED", 0x00FF00);
+        } else {
+            
+            draw_text(framebuffer, 820, 120,"ACCEPTED!", 0xFF0000);
+        }
+
+
+    }
 
     draw_text(framebuffer, 20, 140,
               "ENTRY", 0x00FFFF);
@@ -406,7 +484,14 @@ sleep(3000);
     // Legacy BIOS
     }
 
+    if (feature_level = 7) {
 
+    }else {
+        draw_text(framebuffer, 0, 70, "Boot rejected!!", 0xFF0000);
+        draw_text(framebuffer, 0, 80, "D.Kernel 1.x.x noticed that youre not booting D.eSystem 7.", 0xFF0000);
+        hcf();
+
+    }
     //setup_yes_no = 1;
     //Skernel_loop();
 
@@ -543,13 +628,14 @@ int fs_mount(void* image) {
 void ASCII_desktop_ui(){
     //ASCII interface fr homescreen
     clear_screen(framebuffer, 0x000000);
-    draw_text(framebuffer, 500,100, "-----------------------------------------", 0xFFFFFF);
+    draw_text(framebuffer, 500,100,  "----------------------------------------", 0xFFFFFF);
     draw_text(framebuffer, 500, 110, "| hold powerswitch to shutdown         |", 0xFFFFFF);
     draw_text(framebuffer, 500, 120, "| 2: calculator                        |", 0xFFFFFF);
     draw_text(framebuffer, 500, 130, "| 3: clock                             |", 0xFFFFFF);
     draw_text(framebuffer, 500, 140, "| 4: D.eSystem version                 |", 0xFFFFFF);
     draw_text(framebuffer, 500, 150, "| 5: D.eShell                          |", 0xFFFFFF);
-    draw_text(framebuffer, 500, 160, "----------------------------------------", 0xFFFFFF);
+    draw_text(framebuffer, 500, 160, "| 6: Files                             |", 0xFFFFFF);
+    draw_text(framebuffer, 500, 170, "----------------------------------------", 0xFFFFFF);
 
 }
 

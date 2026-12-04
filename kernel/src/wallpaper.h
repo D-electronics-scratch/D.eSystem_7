@@ -4,4 +4,5 @@
 #pragma once
 void draw_wallpaper_red_gradient(struct limine_framebuffer *fb);
 void draw_wallpaper_blue_gradient(struct limine_framebuffer *fb);
+void draw_wallpaper_d_esys_7(struct limine_framebuffer *fb);
 #endif

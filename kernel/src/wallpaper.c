@@ -1,6 +1,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "video.h"
+void draw_wallpaper_d_esys_7();
 
 static uint32_t gradient_color(
     uint32_t y,
@@ -80,4 +81,12 @@ void draw_wallpaper_red_gradient(struct limine_framebuffer *fb)
         65, 5, 20,
         190, 15, 35,
         255, 75, 35);
+}
+
+void draw_wallpaper_d_esys_7(struct limine_framebuffer *fb)
+{
+    draw_gradient(fb,
+        0, 210, 195,       
+        150, 65, 115,      
+        255, 45, 45);  
 }

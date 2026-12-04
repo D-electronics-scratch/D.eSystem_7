@@ -41,7 +41,7 @@ void render_interface(struct limine_framebuffer *fb) {
     uint32_t x = (W / 2) - (icon_w / 2);
     uint32_t y = (H * 2) / 4 - (icon_h / 2);
 
-    draw_wallpaper_blue_gradient(framebuffer);
+    draw_wallpaper_d_esys_7(framebuffer);
     draw_rect(fb, x, y, 750, 400, 0xFFFFFF);
     draw_text(fb, x + 300, y + 20, "Welcome in D.eSystem 7 alpha", 0x303030 );
     draw_text(fb, x + 220, y + 40, "press 1 to continue/press 2 to leave", 0x303030);
@@ -60,7 +60,7 @@ void render_interface(struct limine_framebuffer *fb) {
         
     } else if(key == '1') {
         clear_screen(fb, 0x303030);
-        draw_wallpaper_blue_gradient(framebuffer);
+        draw_wallpaper_d_esys_7(framebuffer);
         print_main_ui();
 
         draw_rect(fb, x, y, 750, 400, 0xFFFFFF);
@@ -79,7 +79,7 @@ void render_interface(struct limine_framebuffer *fb) {
             return;
         } else if(key == '1') {
             clear_screen(fb, 0x303030);
-            draw_wallpaper_blue_gradient(framebuffer);
+            draw_wallpaper_d_esys_7(framebuffer);
             print_main_ui();
             draw_rect(fb, x, y, 750, 400, 0xFFFFFF);
             draw_text(fb, x + 250, y + 20, "Sellect your homescreen interface", 0x303030 );

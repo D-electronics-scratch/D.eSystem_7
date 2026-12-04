@@ -9,6 +9,8 @@
 #include "calculator_input.h"
 #include "util.h"
 #include <limine.h>
+#include <stdint.h>
+#include <stdbool.h>
 
 // globale variables
 extern int op;
@@ -30,4 +32,9 @@ void app_calculator_run();
 struct limine_memmap_response;
 struct limine_memmap_response *get_memmap_response(void);
 
+bool hhdm_to_virt(uint64_t physical_address, uint64_t *virtual_adress);
+bool get_hhdm_offset(uint64_t *offset);
+
+
+//uint64_t get_hhdm_offset(void);
 #endif

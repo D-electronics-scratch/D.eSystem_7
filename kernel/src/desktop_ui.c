@@ -30,14 +30,14 @@ void render_desktop() {
 
     if(wallpaper_num == 1) {
 
-        draw_wallpaper_blue_gradient(framebuffer);
+        draw_wallpaper_d_esys_7(framebuffer);
 
     } else if(wallpaper_num == 2) {
 
         draw_wallpaper_red_gradient(framebuffer);
     } else {
         wallpaper_num = 1;
-        draw_wallpaper_blue_gradient(framebuffer);
+        draw_wallpaper_d_esys_7(framebuffer);
 
     }
 
