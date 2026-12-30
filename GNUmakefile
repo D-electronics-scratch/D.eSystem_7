@@ -76,6 +76,8 @@ $(IMAGE_NAME).iso: limine-binary/limine kernel
 	mkdir -p iso_root/boot
 	cp -v kernel/bin/kernel iso_root/boot/
 	cp -v kernel/src/fat32_test.img iso_root/boot/
+	mkdir -p iso_root/assets
+	cp -v assets/icons8-math-100.png iso_root/assets/
 	mkdir -p iso_root/boot/limine
 	cp -v limine.conf limine-binary/limine-bios.sys limine-binary/limine-bios-cd.bin limine-binary/limine-uefi-cd.bin iso_root/boot/limine/
 	mkdir -p iso_root/EFI/BOOT

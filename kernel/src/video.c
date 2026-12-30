@@ -128,6 +128,41 @@ static unsigned char font8x8_basic[128][8] = {
     [0x7F]={0x7E,0xC3,0x99,0xBD,0xBD,0x99,0xC3,0x7E}
 };
 
+static uint32_t channel_to_pixel(
+    uint8_t value,
+    uint8_t mask_size,
+    uint8_t mask_shift
+) {
+    if (mask_size == 0) return 0;
+
+    uint32_t max_value = (1u << mask_size) - 1u;
+    uint32_t scaled = ((uint32_t)value * max_value) / 255u;
+
+    return scaled << mask_shift;
+}
+
+uint32_t rgb_to_pixel(
+    struct limine_framebuffer *fb,
+    uint8_t r,
+    uint8_t g,
+    uint8_t b
+) {
+    uint32_t red = channel_to_pixel(
+        r, fb->red_mask_size, fb->red_mask_shift
+    );
+
+    uint32_t green = channel_to_pixel(
+        g, fb->green_mask_size, fb->green_mask_shift
+    );
+
+    uint32_t blue = channel_to_pixel(
+        b, fb->blue_mask_size, fb->blue_mask_shift
+    );
+
+    return red | green | blue;
+}
+
+
 void putpixel(struct limine_framebuffer *fb, uint32_t x, uint32_t y, uint32_t color) {
     if (x >= fb->width || y >= fb->height) return;  // Bounds check
 
@@ -135,6 +170,21 @@ void putpixel(struct limine_framebuffer *fb, uint32_t x, uint32_t y, uint32_t co
     uint32_t stride = fb->pitch / (fb->bpp / 8);
 
     pixels[y * stride + x] = color;
+}
+
+
+void putpixel_rgb(
+
+    struct limine_framebuffer *fb,
+    uint32_t x,
+    uint32_t y,
+    uint8_t r,
+    uint8_t g,
+    uint8_t b
+) {
+    uint32_t color = rgb_to_pixel(fb, r, g, b);
+
+    putpixel(fb, x, y, color);
 }
 
 void draw_char(struct limine_framebuffer *fb, uint32_t x, uint32_t y, char c, uint32_t color) {
@@ -198,4 +248,58 @@ void clear_screen(struct limine_framebuffer *fb, uint32_t color) {
             pixels[y * stride + x] = color;
         }
     }
+
+
+    
 }//clear screen
+
+
+uint32_t getpixel(
+    struct limine_framebuffer *fb,
+    uint32_t x,
+    uint32_t y
+) {
+    if (x >= fb->width || y >= fb->height) return 0;
+
+    volatile uint32_t *pixels = fb->address;
+    uint32_t stride = fb->pitch / (fb->bpp / 8);
+
+    return pixels[y * stride + x];
+}
+
+
+uint8_t blend_channel(uint8_t foreground, uint8_t background, uint8_t alpha) {
+    return (
+        (uint32_t)foreground * alpha +
+        (uint32_t)background * (255 - alpha)
+    ) / 255;
+}
+
+void putpixel_rgba(
+    struct limine_framebuffer *fb,
+    uint32_t x,
+    uint32_t y,
+    uint8_t r,
+    uint8_t g,
+    uint8_t b,
+    uint8_t a
+) {
+    if (a == 0) return;
+
+    if (a == 255) {
+        putpixel_rgb(fb, x, y, r, g, b);
+        return;
+    }
+
+    uint32_t old_pixel = getpixel(fb, x, y);
+
+    uint8_t old_r = (old_pixel >> fb->red_mask_shift) & 0xFF;
+    uint8_t old_g = (old_pixel >> fb->green_mask_shift) & 0xFF;
+    uint8_t old_b = (old_pixel >> fb->blue_mask_shift) & 0xFF;
+
+    uint8_t new_r = blend_channel(r, old_r, a);
+    uint8_t new_g = blend_channel(g, old_g, a);
+    uint8_t new_b = blend_channel(b, old_b, a);
+
+    putpixel_rgb(fb, x, y, new_r, new_g, new_b);
+}

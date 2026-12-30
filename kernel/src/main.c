@@ -1,7 +1,7 @@
 // Designed by D.electronics
 // D.Kernel 1.x.x designed for D.eSystem 7
 
-
+#include "png.h"
 #include <limine.h>
 #include "keyboard.h"
 //#include "limine.h"
@@ -128,6 +128,8 @@ static volatile struct limine_hhdm_request hhdm_request = {
 };
 
 
+
+
 bool hhdm_phys_to_virt(uint64_t physical_address,
                        uint64_t *virtual_address) {
     if (hhdm_request.response == NULL ||
@@ -137,7 +139,6 @@ bool hhdm_phys_to_virt(uint64_t physical_address,
 
     uint64_t offset = hhdm_request.response->offset;
 
-    // check for unsigned integer overflow
     if (physical_address > UINT64_MAX - offset) {
         return false;
     }
@@ -174,7 +175,6 @@ void boot_logo();
 
 
 
-// Evaluate memory map
 static void u64_to_string(uint64_t value, char *buffer) {
     char temp[21];
     int i = 0;
@@ -200,7 +200,7 @@ static void u64_to_string(uint64_t value, char *buffer) {
 
 
 
-// u64_to_hex
+
 static void u64_to_hex(uint64_t value, char *buffer) {
     const char hex[] = "0123456789ABCDEF";
 
@@ -398,9 +398,7 @@ void kmain(void) {
 
     
 
-    //if (disk_request.response == NULL || disk_request.response->disk_count < 1) {
-    //    hcf();
-   //}
+
 
     
     
@@ -413,10 +411,163 @@ void kmain(void) {
         hcf();
     }
 
+    //if (module_request.response->module_count < 2) {
+    //    draw_text(framebuffer, 0, 140, "PNG MODULE NOT FOUND!", 0xFF0000);
+    //    hcf();
+    //}
+
+    
+
     framebuffer = framebuffer_request.response->framebuffers[0];
-    //volatile uint32_t *fb = framebuffer->address;
+    
     fb = (uint32_t*)framebuffer->address; 
 
+
+    char number[21];
+
+    draw_text(framebuffer, 20, 200, "Framebuffer information:", 0xFFFFFF);
+
+    u64_to_string(framebuffer->width, number);
+    draw_text(framebuffer, 20, 220, "Width:", 0xFFFFFF);
+    draw_text(framebuffer, 150, 220, number, 0x00FF00);
+
+    u64_to_string(framebuffer->height, number);
+    draw_text(framebuffer, 20, 240, "Height:", 0xFFFFFF);
+    draw_text(framebuffer, 150, 240, number, 0x00FF00);
+
+    u64_to_string(framebuffer->bpp, number);
+    draw_text(framebuffer, 20, 260, "BPP:", 0xFFFFFF);
+    draw_text(framebuffer, 150, 260, number, 0x00FF00);
+
+    u64_to_string(framebuffer->pitch, number);
+    draw_text(framebuffer, 20, 280, "Pitch:", 0xFFFFFF);
+    draw_text(framebuffer, 150, 280, number, 0x00FF00);
+    u64_to_string(framebuffer->red_mask_size, number);
+    draw_text(framebuffer, 20, 300, "Red mask size:", 0xFFFFFF);
+    draw_text(framebuffer, 200, 300, number, 0x00FF00);
+
+    u64_to_string(framebuffer->red_mask_shift, number);
+    draw_text(framebuffer, 20, 320, "Red mask shift:", 0xFFFFFF);
+    draw_text(framebuffer, 200, 320, number, 0x00FF00);
+
+    u64_to_string(framebuffer->green_mask_size, number);
+    draw_text(framebuffer, 20, 340, "Green mask size:", 0xFFFFFF);
+    draw_text(framebuffer, 200, 340, number, 0x00FF00);
+
+    u64_to_string(framebuffer->green_mask_shift, number);
+    draw_text(framebuffer, 20, 360, "Green mask shift:", 0xFFFFFF);
+    draw_text(framebuffer, 200, 360, number, 0x00FF00);
+
+    u64_to_string(framebuffer->blue_mask_size, number);
+    draw_text(framebuffer, 20, 380, "Blue mask size:", 0xFFFFFF);
+    draw_text(framebuffer, 200, 380, number, 0x00FF00);
+
+    u64_to_string(framebuffer->blue_mask_shift, number);
+    draw_text(framebuffer, 20, 400, "Blue mask shift:", 0xFFFFFF);
+    draw_text(framebuffer, 200, 400, number, 0x00FF00);
+
+    u64_to_string(rgb_to_pixel(framebuffer, 255, 0, 0), number);
+    draw_text(framebuffer, 20, 420, "Red test:", 0xFFFFFF);
+    draw_text(framebuffer, 200, 420, number, 0x00FF00);
+
+    u64_to_string(rgb_to_pixel(framebuffer, 0, 255, 0), number);
+    draw_text(framebuffer, 20, 440, "Green test:", 0xFFFFFF);
+    draw_text(framebuffer, 200, 440, number, 0x00FF00);
+
+    u64_to_string(rgb_to_pixel(framebuffer, 0, 0, 255), number);
+    draw_text(framebuffer, 20, 460, "Blue test:", 0xFFFFFF);
+    draw_text(framebuffer, 200, 460, number, 0x00FF00);
+
+    u64_to_string(rgb_to_pixel(framebuffer, 255, 255, 255), number);
+    draw_text(framebuffer, 20, 480, "White test:", 0xFFFFFF);
+    draw_text(framebuffer, 200, 480, number, 0x00FF00);
+    uint8_t test_png[8] = {
+
+        0x89, 0x50, 0x4E, 0x47,
+        0x0D, 0x0A, 0x1A, 0x0A
+    };
+
+    if (png_check_signature(test_png, sizeof(test_png))) {
+        draw_text(framebuffer, 20, 600, "PNG signature: OK", 0x00FF00);
+    } else {
+        draw_text(framebuffer, 20, 600, "PNG signature: FAILED", 0x00FF0000);
+    }
+
+    uint8_t invalid_png[8] = {
+        0x00, 0x50, 0x4E, 0x47,
+        0x0D, 0x0A, 0x1A, 0x0A
+    };
+
+    if (!png_check_signature(invalid_png, sizeof(invalid_png))) {
+        draw_text(framebuffer, 20, 620, "Invalid PNG: REJECTED", 0x00FF00);
+    } else {
+        draw_text(framebuffer, 20, 620, "Invalid PNG: ERROR", 0xFF0000);
+    }
+
+
+uint8_t test_ihdr[33] = {
+    0x89, 0x50, 0x4E, 0x47,
+    0x0D, 0x0A, 0x1A, 0x0A,
+
+    0x00, 0x00, 0x00, 0x0D,
+    'I', 'H', 'D', 'R',
+
+    0x00, 0x00, 0x00, 0x80,
+    0x00, 0x00, 0x00, 0x40,
+
+    8, 6, 0, 0, 0,
+
+    0x00, 0x00, 0x00, 0x00
+};
+
+struct png_ihdr header;
+
+//struct png_ihdr header;
+
+
+
+if (png_read_ihdr(test_ihdr, sizeof(test_ihdr), &header)) {
+    if (header.width == 128 && header.height == 64) {
+        draw_text(framebuffer, 20, 640,
+                  "IHDR TEST: OK", 0x00FF00);
+    }
+}
+
+
+
+    
+
+    sleep(3000);
+
+    //red
+    for (uint32_t y = 100; y < 150; y++) {
+        for (uint32_t x = 300; x < 350; x++) {
+            putpixel_rgb(framebuffer, x, y, 255, 0, 0);
+        }
+    }
+
+
+    for (uint32_t y = 100; y < 150; y++) {
+        for (uint32_t x = 360; x < 410; x++) {
+            putpixel_rgb(framebuffer, x, y, 0, 255, 0);
+        }
+    }
+
+
+    for (uint32_t y = 100; y < 150; y++) {
+        for (uint32_t x = 420; x < 470; x++) {
+            putpixel_rgb(framebuffer, x, y, 0, 0, 255);
+        }
+    }
+
+    // red glass
+    for (uint32_t y = 200; y < 300; y++) {
+        for (uint32_t x = 300; x < 400; x++) {
+            putpixel_rgba(framebuffer, x, y, 255, 0, 0, 128);
+        }
+    }
+    
+    sleep(10000);
     //uint64_t firmware_check = get_boot_mode();
 
     //if (firmware_check == BOOT_MODE_UEFI) {
@@ -426,7 +577,10 @@ void kmain(void) {
 
     //}
 
-//boot_logo(framebuffer);
+
+draw_text(framebuffer, 20, 200, "Framebuffer properties:", 0xFFFFFF);
+clear_screen(framebuffer, 0x000000);
+sleep(1000);
 memory_map_info();
 sleep(4000);
 clear_screen(framebuffer, 0x000000);
@@ -434,7 +588,7 @@ boot_logo(framebuffer);
 sleep(3000);
 
 if (module_request.response == NULL ||
-module_request.response->module_count < 1) {
+module_request.response->module_count < 2) {
 draw_text(framebuffer, 0, 80,
 "No Limine module found!", 0xFF0000);
 hcf();
@@ -454,6 +608,46 @@ fs_image_size = mod->size;
 
 
 g_bpb = fat32_read_bpb();
+
+struct limine_file *png_mod =
+    module_request.response->modules[1];
+
+if (png_mod == NULL || png_mod->address == NULL) {
+    draw_text(framebuffer, 20, 160,
+              "PNG MODULE INVALID!", 0xFF0000);
+    hcf();
+}
+
+
+if (png_check_signature(
+        (const uint8_t *)png_mod->address,
+        (uint32_t)png_mod->size)) {
+
+    draw_text(framebuffer, 20, 180,
+              "PNG MODULE: VALID", 0x00FF00);
+} else {
+    draw_text(framebuffer, 20, 180,
+              "PNG MODULE: INVALID", 0xFF0000);
+}
+
+struct png_ihdr png_header;
+
+if (png_read_ihdr(
+        (const uint8_t *)png_mod->address,
+        (uint32_t)png_mod->size,
+        &png_header
+    )) {
+
+    draw_text(framebuffer, 20, 220,
+              "REAL PNG IHDR: OK", 0x00FF00);
+
+} else {
+
+    draw_text(framebuffer, 20, 220,
+              "REAL PNG IHDR: FAILED", 0xFF0000);
+}
+
+
 
 if (g_bpb.bytes_per_sector != 512) {
 draw_text(framebuffer, 0, 120,
@@ -492,9 +686,6 @@ sleep(3000);
         hcf();
 
     }
-    //setup_yes_no = 1;
-    //Skernel_loop();
-
 
 }
 
@@ -557,8 +748,7 @@ void ASCII_desktop_home(struct limine_framebuffer *framebuffer) {
 
             
 
-    //ui_desktop();
-    //xhci_full_init();
+
     
     
     
@@ -597,19 +787,14 @@ void ASCII_desktop_home(struct limine_framebuffer *framebuffer) {
     
 }
 
-//void shutdown_computer() {
-//    acpi_shutdown();
 
-//}
-
-//fs mount
 
 int fs_mount(void* image) {
 
     if(!image) return -1;
     uint8_t *img = (uint8_t *)image;
     
-    //read the superblock
+  
     memcpy(&superblock, img, sizeof(struct superblock));
 
     if (superblock.magic != 0xDE5006) {
@@ -617,7 +802,7 @@ int fs_mount(void* image) {
     }
 
 
-    //read inode table
+   
     uint8_t * inode_table_addr = img + superblock.inode_table_start * FS_BLOCK_SIZE;
     memcpy(inodes, inode_table_addr, sizeof(inodes));
 
@@ -695,3 +880,34 @@ void boot_logo(struct limine_framebuffer *fb) {
 
 
 
+
+//.h"
+#include "file_viewer.h"
+#include "fat32_fs.h"
+#include "bpb.h"
+#include "sleep.h"
+#include "ui_desktop.h"
+#include "main_ui.h"
+#include "desktop_ui.h"
+#include "thundercalculator.h"
+#include "debug_fw.h"
+//.h"
+#include "file_viewer.h"
+#include "fat32_fs.h"
+#include "bpb.h"
+#include "sleep.h"
+#include "ui_desktop.h"
+#include "main_ui.h"
+#include "desktop_ui.h"
+#include "thundercalculator.h"
+#include "debug_fw.h"
+//.h"
+#include "file_viewer.h"
+#include "fat32_fs.h"
+#include "bpb.h"
+#include "sleep.h"
+#include "ui_desktop.h"
+#include "main_ui.h"
+#include "desktop_ui.h"
+#include "thundercalculator.h"
+#include "debug_fw.h"
