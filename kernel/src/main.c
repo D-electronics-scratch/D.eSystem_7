@@ -665,10 +665,11 @@ sleep(3000);
         // UEFI
     } else if (firmware_type_request.response->firmware_type == LIMINE_FIRMWARE_TYPE_X86BIOS) {
 
-        draw_text(framebuffer, 0, 40, "Runing in legacy Mode", 0xFF0000);
-        draw_text(framebuffer, 0, 50, "You are runing D.eSystem with Legacy BIOS!! All the new features which require the UEFI firmware will be disabled!!", 0xFFFFFF);
-        draw_text(framebuffer, 0, 60, "To use UEFI turn CSM/Legacy_mode in your BIOS settings off.", 0xFFFFFF);
-        sleep(5000);
+        draw_text(framebuffer, 0, 40, "Boot rejected!!", 0xFF0000);
+        draw_text(framebuffer, 0, 50, "You are trying to boot D.eSystem 7 with a legacy BIOS!!", 0xFFFFFF);
+        draw_text(framebuffer, 0, 60, "D.eSystem 7 does not support Legacy BIOS/CSM!!")
+        draw_text(framebuffer, 0, 70, "To use UEFI turn CSM/Legacy_mode in your BIOS settings off.", 0xFFFFFF);
+        hcf();
 
         
         setup_yes_no = 1;

@@ -81,21 +81,21 @@ void GUI(struct limine_framebuffer *fb) {
     draw_rect(fb, x, y, icon_w, icon_h, 0xFFFFFF);
     draw_text(fb, x+ 10, y + 10, "Press [Esc] to close", 0xFF0000);
 
-    draw_text(fb,x + 10, y + 30, "Kernel version: D.Kernel 1.0.1", 0x404040);
-    draw_text(fb,x + 10, y + 40, "Operatingsystem: D.eSystem 7.0.2 alpha", 0x404040);
+    draw_text(fb,x + 10, y + 30, "Kernel version: D.Kernel 1.0.2", 0x404040);
+    draw_text(fb,x + 10, y + 40, "Operatingsystem: D.eSystem 7.0.3 alpha", 0x404040);
     if(ui_mode == 1) {
-        draw_text(fb,x + 10, y + 50, "UI version: D.UI 14 alpha", 0x404040);
+        draw_text(fb,x + 10, y + 50, "UI version: D.UI 0.5 alpha ", 0x404040);
     } else {
         draw_text(fb,x + 10, y + 50, "UI version: D.Touch UI (ASCII edition 2.0)", 0x404040);
     }
     if(ui_mode == 1) {
-        draw_text(fb,x + 10, y + 60, "UX version: UX version: Color UX D.eSystem 7 alpha edition", 0x404040);
+        draw_text(fb,x + 10, y + 60, "UX version: UX version: D.eUX D.eSystem 7 alpha edition", 0x404040);
     } else{
         draw_text(fb,x + 10, y + 60, "UX version: UX version: Text UX (ASCII)", 0x404040);
     }
     
     draw_text(fb, x + 10, y + 70,"Brand: D.electronics", 0x404040);
-    draw_text(fb,x + 10, y + 80, "Codename: Smart-Lake", 0x404040);
+    draw_text(fb,x + 10, y + 80, "Codename: Ocean-Lake", 0x404040);
     draw_text(fb,x + 10, y + 90, "CPU:", 0x404040);
     draw_text(fb, x + 10, y + 100, "RAM (MB)", 0x404040);
 
