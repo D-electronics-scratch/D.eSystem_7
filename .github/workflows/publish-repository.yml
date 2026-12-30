@@ -1,28 +1,22 @@
-name: Publish D.eSystem 7
+name: Make D.eSystem 7 Public
 
 on:
   schedule:
     - cron: "0 23 31 12 *"
 
 jobs:
-  publish:
+  make-public:
     runs-on: ubuntu-latest
-    steps:
-      - name: Publish release
-        env:
-          GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN }}
-        run: |
-          gh release edit v.7.0.3_alpha \
-            --draft=false \
-            --repo "$GITHUB_REPOSITORY"
 
-      - name: Make repository public
+    steps:
+      - name: Change repository visibility
         env:
           GH_TOKEN: ${{ secrets.REPO_ADMIN_TOKEN }}
         run: |
-          curl --fail-with-body -X PATCH \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY" \
-            -H "Accept: application/vnd.github+json" \
-            -H "Authorization: Bearer $GH_TOKEN" \
-            -H "X-GitHub-Api-Version: 2022-11-28" \
-            -d '{"private":false}'
+          curl --fail-with-body --silent --show-error \
+            --request PATCH \
+            --url "https://api.github.com/repos/${GITHUB_REPOSITORY}" \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "X-GitHub-Api-Version: 2022-11-28" \
+            --data '{"private":false}'
