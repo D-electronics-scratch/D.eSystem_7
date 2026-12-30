@@ -667,7 +667,7 @@ sleep(3000);
 
         draw_text(framebuffer, 0, 40, "Boot rejected!!", 0xFF0000);
         draw_text(framebuffer, 0, 50, "You are trying to boot D.eSystem 7 with a legacy BIOS!!", 0xFFFFFF);
-        draw_text(framebuffer, 0, 60, "D.eSystem 7 does not support Legacy BIOS/CSM!!")
+        draw_text(framebuffer, 0, 60, "D.eSystem 7 does not support Legacy BIOS/CSM!!", 0xFFFFFF);
         draw_text(framebuffer, 0, 70, "To use UEFI turn CSM/Legacy_mode in your BIOS settings off.", 0xFFFFFF);
         hcf();
 
